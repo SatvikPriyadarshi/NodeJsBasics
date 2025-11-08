@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Email Form</title>
+    <link href="https://cdn.jsdelivr.net/npm/tailwindcss@2.2.19/dist/tailwind.min.css" rel="stylesheet">
+</head>
+<body class="bg-gray-100 flex items-center justify-center min-h-screen">
+    <div class="bg-white rounded-lg shadow-lg p-8 max-w-lg w-full">
+        <h1 class="text-2xl font-bold text-center text-gray-700">Compose Email</h1>
+        <form class="mt-4" onsubmit="sendMail(event)">
+            <div class="mb-4">
+                <label for="email" class="block text-gray-600">Recipient Email Address</label>
+                <input type="email" id="email" name="email" required class="w-full p-2 border border-gray-300 rounded focus:outline-none focus:ring focus:ring-orange-500" placeholder="example@example.com">
+            </div>
+            <div class="mb-4">
+                <label for="subject" class="block text-gray-600">Email Subject</label>
+                <input type="text" id="subject" name="subject" required class="w-full p-2 border border-gray-300 rounded focus:outline-none focus:ring focus:ring-orange-500" placeholder="Enter the email subject">
+            </div>
+            <div class="mb-4">
+                <label for="message" class="block text-gray-600">Email Message</label>
+                <textarea id="message" name="message" required rows="5" class="w-full p-2 border border-gray-300 rounded focus:outline-none focus:ring focus:ring-orange-500" placeholder="Type your message here..."></textarea>
+            </div>
+            <button type="submit" class="w-full bg-orange-500 text-white py-2 rounded hover:bg-orange-600 transition duration-200">Send Email</button>
+        </form>
+    </div>
+    <script>
+        function sendMail(e) {
+            e.preventDefault();
+            const form = e.target;
+            const elements = form.elements;
+            const data = {
+                email: elements.email.value.trim(),
+                subject: elements.subject.value.trim(),
+                message: elements.message.value.trim()
+            };
+
+            fetch('http://localhost:8080', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify(data)
+            })
+            .then(response => response.json())
+            .then(data => {
+                console.log('Success:', data);
+                alert('Email sent successfully!');
+            })
+            .catch((err) => {
+                console.error('Error:', err);
+                alert('Failed to send email.');
+            });
+        }
+    </script>
+</body>
+</html>

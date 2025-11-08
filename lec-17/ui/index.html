@@ -1,0 +1,20 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Document</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="p-8">
+    <div>
+        <h1 class="text-5xl font-bold mb-8 "> CodiByMe Image Croper</h1>
+        <form method="POST" action="http://localhost:8080" enctype="multipart/form-data">
+            <input type="file" name="image" accept="image/*" class="border border-gray-500 p-3 rounded"/>
+            <input type="number" name="width" class="border border-gray-500 p-3 rounded" placeholder="Image widht"/>
+            <input type="number"  name ="height" class="border border-gray-500 p-3 rounded" placeholder="Image height"/>
+            <button class="bg-indigo-600 text-white px-8 py-3 rounded ">Submit</button>
+        </form>
+    </div>
+</body>
+</html>

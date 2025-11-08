@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Document</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Font Awesome for Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <!-- SweetAlert2 for Alerts -->
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+
+    <!--axios cdn-->
+    <script src="https://cdn.jsdelivr.net/npm/axios/dist/axios.min.js"></script>
+
+</head>
+<body>
+    <div class="bg-gray-200 min-h-screen p-4 sm:p-8">
+        <h1 class="text-3xl sm:text-5xl font-bold text-center">CodeByMe Node App</h1>
+        
+        <!-- Form Container -->
+        <div class="bg-white p-6 sm:p-8 mt-8 sm:mt-12 w-full sm:w-8/12 lg:w-6/12 mx-auto rounded-lg">
+            <form class="space-y-6" onsubmit="createFile(event)">
+                <div class="flex flex-col">
+                    <label class="text-lg font-medium">Filename</label>
+                    <input name="filename" placeholder="Enter filename" class="border p-2 sm:p-3 rounded mt-2 focus:outline-blue-500" required/>
+                </div>
+                <div class="flex flex-col">
+                    <label class="text-lg font-medium">Content</label>
+                    <textarea rows="6" name="content" class="border p-2 sm:p-3 rounded mt-2 focus:outline-blue-500" required></textarea>
+                </div>
+                <button class="bg-violet-600 text-white py-2 sm:py-3 px-6 sm:px-8 rounded font-medium w-full sm:w-auto">Create</button>
+            </form>
+        </div>
+
+        <!-- Files List -->
+        <div class="bg-white p-6 sm:p-8 mt-8 sm:mt-12 w-full sm:w-8/12 lg:w-6/12 mx-auto rounded-lg space-y-6" id="files">
+        </div>
+    </div>
+
+    <script>
+        window.onload = function() {
+            getFilesList();
+        }
+
+        function createFile(e) {
+            e.preventDefault();
+            const form = e.target;
+            const elements = form.elements;
+            const data = JSON.stringify({
+                filename: elements.filename.value.trim(),
+                content: elements.content.value.trim()
+            });
+
+            fetch('http://localhost:8080', {
+                method: 'POST',
+                body: data
+            })
+            .then((res) => res.text())
+            .then(() => {
+                form.reset();
+                getFilesList(); // Refresh the files list after creating a new file
+            })
+            .catch((err) => console.log((err)));
+        }
+
+        function getFilesList() {
+            fetch('http://localhost:8080', {
+                method: 'GET'
+            })
+            .then((res) => res.json())
+            .then((data) => {
+                const filesBox = document.getElementById("files");
+                filesBox.innerHTML = ''; // Clear previous entries
+                for (let file of data) {
+                    const ui = `
+                        <div class="flex justify-between items-center border-b pb-3">
+                            <label class="capitalize font-semibold font-medium cursor-pointer" onclick="readFile('${encodeURIComponent(JSON.stringify(file))}')">${file.filename}</label>
+                            <div class="flex space-x-3">
+                                <button class="bg-green-500 py-1 px-3 rounded text-white flex items-center justify-center" onclick="editFile('${encodeURIComponent(JSON.stringify(file))}')">
+                                    <i class="fas fa-edit mr-2"></i> Edit
+                                </button>
+                                <button class="bg-rose-500 py-1 px-3 rounded text-white flex items-center justify-center" onclick="deleteFile('${file.filename}')">
+                                    <i class="fas fa-trash mr-2"></i> Delete
+                                </button>
+                            </div>
+                        </div>
+                    `;
+                    filesBox.innerHTML += ui;
+                }
+            })
+            .catch((err) => console.log((err)));
+        }
+
+        function deleteFile(filename) {
+            fetch(`http://localhost:8080?filename=${filename}`, {
+                method: 'DELETE'
+            })
+            .then((res) => res.text())
+            .then(() => {
+                getFilesList(); // Refresh the files list after deleting
+            })
+            .catch((err) => console.log((err)));
+        }
+
+        function editFile(file) {
+            const fileData = JSON.parse(decodeURIComponent(file));
+            Swal.fire({
+                title: `Edit ${fileData.filename}`,
+                html: `
+                    <input id="swal-filename" class="swal2-input" value="${fileData.filename}" readonly>
+                    <textarea id="swal-content" class="swal2-textarea">${fileData.content}</textarea>
+                `,
+                showCancelButton: true,
+                confirmButtonText: 'Save',
+                preConfirm: () => {
+                    const updatedContent = document.getElementById("swal-content").value.trim();
+                    const filename = document.getElementById("swal-filename").value.trim();
+                    return { filename, updatedContent };
+                }
+            }).then((result) => {
+                if (result.isConfirmed) {
+                    const { filename, updatedContent } = result.value;
+                    fetch('http://localhost:8080', {
+                        method: 'PUT',
+                        body: JSON.stringify({
+                            filename: filename,
+                            content: updatedContent
+                        })
+                    })
+                    .then((res) => res.text())
+                    .then(() => {
+                        getFilesList(); // Refresh the files list after editing
+                    })
+                    .catch((err) => console.log(err));
+                }
+            });
+        }
+
+        function readFile(file) {
+            const fileData = JSON.parse(decodeURIComponent(file));
+            Swal.fire({
+                title: fileData.filename,
+                html: `<pre>${fileData.content}</pre>`
+            });
+        }
+    </script>
+</body>
+</html>
